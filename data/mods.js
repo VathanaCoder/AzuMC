@@ -1,5 +1,5 @@
 /* AzuMC catalog — AZU Essential */
-window.AZUMC_VERSION = "1.0.9";
+window.AZUMC_VERSION = "1.1.0";
 window.AZUMC_MODS = [
   {
     id: "azu-essential",
@@ -20,7 +20,7 @@ window.AZUMC_MODS = [
     status: "Released",
     featured: true,
     file: {
-      url: "https://raw.githubusercontent.com/VathanaCoder/AzuMC-Mods/main/Mod/ADDON/AZU%20Essential%201.1.mcaddon",
+      url: "https://github.com/VathanaCoder/AzuMC-Mods/raw/refs/heads/main/Mod/ADDON/AZU_Essential_1.1.mcaddon",
       ext: ".mcaddon"
     }
   }
