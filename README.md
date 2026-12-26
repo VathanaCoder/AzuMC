@@ -1,90 +1,62 @@
 # AzuMC
 
-AzuMC is a clean, easy place to discover Minecraft Bedrock content. Browse featured mods, add-ons, resource packs, maps and skins, search by name, creator or version, and save your favorites to come back to later.
+A clean, mobile-friendly catalog for discovering Minecraft Bedrock mods and add-ons.
 
-Made by **VATHANA**.
-
-## Features
-
-- **Home page** for discovery: featured carousel, recommended content, resource packs, popular categories and latest additions.
-- **Search page** for finding specific content: search by name, description, creator, category or version, with category filters and sorting.
-- **Favorites** saved in your browser (localStorage).
-- **Mod pages** with details, screenshots and related mods.
-- **Dark mode and light mode.**
-- **Mobile-first layout** with a bottom navigation bar that hides while scrolling down.
-- **No build step and no dependencies.** Plain HTML, CSS and JavaScript.
+**Created and maintained by VATHANA.**
 
 ## Project structure
 
-```
-azumc/
-├── index.html          # Page layout and views
-├── style.css           # All styling
-├── script.js           # App logic (routing, search, favorites, details)
-├── data/
-│   └── mods.js         # The list of all mods (edit this to add mods)
+```text
+AzuMC/
+├── index.html                 # Website entry point (keep in repository root)
+├── README.md                  # Project documentation
+├── LICENSE
+├── .github/
+│   └── workflows/
+│       └── static.yml         # GitHub Pages deployment
 ├── assets/
-│   ├── mods/           # Mod thumbnails and screenshots
+│   ├── css/
+│   │   └── style.css          # All website styles
+│   ├── js/
+│   │   └── script.js          # Search, filters, sorting, routing and UI
+│   ├── Azu_essential.png
 │   ├── favicon.svg
 │   └── logo-lockup.png
-├── downloads/          # Mod files (.mcpack, .mcaddon, .mcworld, .mctemplate, .zip)
-└── HOW-TO-ADD-A-MOD.md
+└── data/
+    └── mods.js                # Catalog entries (edit this to add or update mods)
 ```
 
-## Run it
+### Why is `index.html` still at the top?
 
-Open `index.html` in a browser, or use any simple static server. It also works in SPCK Editor's preview.
+GitHub Pages serves the site from the repository root. Keeping `index.html` here makes the website open correctly without an extra redirect or a special build step. The CSS and JavaScript are grouped into folders to keep the root clean.
 
-## Deploy on GitHub Pages
+## Features
 
-1. Push the project to a GitHub repository.
-2. Go to **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and the `/ (root)` folder, then save.
-4. After a minute, your site is live at `https://<your-username>.github.io/<repo-name>/`.
+- Home page with featured, recommended and latest content.
+- Search by name, creator, category, version and keywords.
+- Category filters and sorting (Newest, Oldest and Name A–Z).
+- Favorites saved locally in the browser.
+- Mod detail pages, preview images and download links.
+- Dark and light themes.
+- Responsive mobile layout.
+- Plain HTML, CSS and JavaScript — no build tools or dependencies.
 
-## Add a mod
+## Add or update a catalog item
 
-1. Put the thumbnail in `assets/mods/` (for example `my-mod.jpg`).
-2. Put the mod file in `downloads/` (for example `my-mod.mcaddon`).
-3. Open `data/mods.js`, copy one mod block, paste it before the final `];`, and change the details.
+Edit `data/mods.js`. Add an entry to `window.AZUMC_MODS` and provide its details, image paths and download information. Use a real download URL and the matching file extension.
 
-```js
-{
-  id: "my-mod",                    // unique, lowercase, no spaces
-  name: "My Mod",
-  category: "Mods",                // Mods, Add-ons, Horror, Resource Packs, Behavior Packs, Maps, Skins
-  version: "1.0",
-  minecraft: "1.26+",
-  author: "Your Name",
-  summary: "One short line.",
-  description: "A few sentences about the mod.",
-  image: "assets/mods/my-mod.jpg",
-  alt: "Short description of the image.",
-  shots: [ { src: "assets/mods/my-mod.jpg", alt: "Screenshot description." } ],
-  fileSize: "12 MB",
-  released: "2026-10-14",         // YYYY-MM-DD, newest shows first
-  status: "Released",
-  featured: false,                 // true = shows in the Featured carousel
-  file: { url: "downloads/my-mod.mcaddon", ext: ".mcaddon" }
-},
-```
+## Run locally
 
-Use `file: null` if there is no file yet. The mod then shows "Download coming soon".
+Open `index.html` in a browser or use a simple static server. The project also works in SPCK Editor preview.
 
-Allowed file types: `.mcaddon`, `.mcpack`, `.mcworld`, `.mctemplate` and `.zip`. The link must end with the same extension as `ext`.
+## Deploy
 
-See [HOW-TO-ADD-A-MOD.md](HOW-TO-ADD-A-MOD.md) for more help.
+The GitHub Actions workflow in `.github/workflows/static.yml` deploys the repository to GitHub Pages whenever changes are pushed to `main`.
 
-## Content and credits
+## Credits and disclaimer
 
-Only add files that you made, or that the creator allows you to share. Credit the original creators in each mod's `author` field.
+AzuMC is created and maintained by **VATHANA**.
 
-## Disclaimer
+Minecraft is a trademark of its respective owner. AzuMC is an independent community project and is not affiliated with or endorsed by Mojang or Microsoft.
 
-AzuMC is not affiliated with Mojang or Microsoft. Minecraft is a trademark of Mojang Synergies AB.
-
-## Links
-
-- TikTok, YouTube and Telegram: @vathana
-
-&copy; 2026 VATHANA
+© 2026 VATHANA. All rights reserved.
