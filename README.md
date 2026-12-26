@@ -16,14 +16,14 @@ AzuMC/
 │       └── static.yml         # GitHub Pages deployment
 ├── assets/
 │   ├── css/
-│   │   └── style.css          # All website styles
+│   │   └── site.css          # All website styles
 │   ├── js/
-│   │   └── script.js          # Search, filters, sorting, routing and UI
+│   │   └── site.js          # Search, filters, sorting, routing and UI
 │   ├── Azu_essential.png
 │   ├── favicon.svg
 │   └── logo-lockup.png
 └── data/
-    └── mods.js                # Catalog entries (edit this to add or update mods)
+    └── catalog.js                # Catalog entries (edit this to add or update mods)
 ```
 
 ### Why is `index.html` still at the top?
@@ -43,7 +43,7 @@ GitHub Pages serves the site from the repository root. Keeping `index.html` here
 
 ## Add or update a catalog item
 
-Edit `data/mods.js`. Add an entry to `window.AZUMC_MODS` and provide its details, image paths and download information. Use a real download URL and the matching file extension.
+Edit `data/catalog.js`. Add an entry to `window.AZUMC_MODS` and provide its details, image paths and download information. Use a real download URL and the matching file extension.
 
 ## Run locally
 
