@@ -201,7 +201,7 @@
   }
 
   function isIdle() {
-    return state.query.trim() === "" && state.category === "All";
+    return state.query.trim() === "" && state.category === "All" && state.sort === "relevance";
   }
 
   function emptyHTML(kind) {
@@ -286,34 +286,22 @@
     var live = document.getElementById("results-live");
     var resetBtn = document.getElementById("reset-btn");
     if (!grid) return;
+
+    /* Search is also the full catalog browser. An empty query with All selected
+       must show every mod, and sorting must work without typed search text. */
     if (resetBtn) resetBtn.hidden = isIdle();
-    if (isIdle()) {
-      if (count) count.textContent = MODS.length + " items in the catalog";
-      if (live) live.textContent = "";
-      grid.classList.add("is-idle");
-      grid.innerHTML =
-        '<div class="empty search-hint">' +
-          '<div class="empty-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.25" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16.5 20 20.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>' +
-          "<h2>What are you looking for?</h2>" +
-          "<p>Type a mod name, creator, version, or keyword. Or pick a category above to browse it.</p>" +
-          '<div class="suggest" role="group" aria-label="Try a search">' +
-            ["Horror", "Northline", "1.21", "cape"].map(function (term) {
-              return '<button type="button" class="chip" data-suggest="' + esc(term) + '">' + esc(term) + "</button>";
-            }).join("") +
-          "</div>" +
-        "</div>";
-      return;
-    }
     grid.classList.remove("is-idle");
+
     var list = filtered();
-    var noun = list.length === 1 ? "result" : "results";
+    var noun = list.length === 1 ? "item" : "items";
     var where = state.category === "All" ? "" : " in " + state.category;
     if (count) count.textContent = list.length + " " + noun + where;
     if (live) live.textContent = "Showing " + list.length + " " + noun + where;
-    grid.innerHTML = list.length ? list.map(function (mod) { return cardHTML(mod, "catalog"); }).join("") : emptyHTML("search");
+    grid.innerHTML = list.length
+      ? list.map(function (mod) { return cardHTML(mod, "catalog"); }).join("")
+      : emptyHTML("search");
     bindImages(grid);
   }
-
   function renderFavorites() {
     var slot = document.getElementById("favorites-list");
     if (!slot) return;
