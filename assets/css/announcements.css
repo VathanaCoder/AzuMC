@@ -49,3 +49,35 @@
   .announcement-back { margin-left:20px; }
 }
 @media(prefers-reduced-motion:reduce) { .announcement-card { animation:none; } }
+
+
+/* Hard lock page scrolling while the announcement overlay is visible. */
+html.announcement-open,
+body.announcement-open {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+}
+body.announcement-open {
+  position: fixed !important;
+  inset-inline: 0 !important;
+  width: 100% !important;
+}
+.announcement-panel {
+  position: fixed !important;
+  inset: 0 !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none;
+}
+.announcement-card,
+.announcement-content {
+  touch-action: pan-y;
+}
+.announcement-content {
+  overscroll-behavior-y: contain !important;
+  -webkit-overflow-scrolling: touch;
+}
+.announcement-backdrop { touch-action: none; }
