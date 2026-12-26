@@ -12,8 +12,98 @@
       date: "2026-12-26",
       title: "We added Announcements",
       summary: "A new place to see what's new on AzuMC.",
-      body: "We added the Announcements feature to AzuMC! From now on, you can check this panel for website news, new mod releases, development progress, and upcoming updates. Tap an announcement to read the full details.",
+      body: "We added the Announcements feature to AzuMC! Check this panel for website news, new mod releases, development progress, and upcoming updates.",
       status: "New"
+    },
+    {
+      id: "announcement-scroll-test-1",
+      type: "Scroll test",
+      date: "2026-12-26",
+      title: "Test announcement 1 of 10",
+      summary: "This is a test item to check scrolling inside the Announcements window.",
+      body: "Test announcement 1. This is placeholder content created to test the announcement feed. Swipe up and down inside this window. The homepage behind this panel should remain fixed while this announcement list scrolls.",
+      status: "Test"
+    },
+    {
+      id: "announcement-scroll-test-2",
+      type: "Scroll test",
+      date: "2026-12-25",
+      title: "Test announcement 2 of 10",
+      summary: "This is a test item to check scrolling inside the Announcements window.",
+      body: "Test announcement 2. This is placeholder content created to test the announcement feed. Swipe up and down inside this window. The homepage behind this panel should remain fixed while this announcement list scrolls.",
+      status: "Test"
+    },
+    {
+      id: "announcement-scroll-test-3",
+      type: "Scroll test",
+      date: "2026-12-24",
+      title: "Test announcement 3 of 10",
+      summary: "This is a test item to check scrolling inside the Announcements window.",
+      body: "Test announcement 3. This is placeholder content created to test the announcement feed. Swipe up and down inside this window. The homepage behind this panel should remain fixed while this announcement list scrolls.",
+      status: "Test"
+    },
+    {
+      id: "announcement-scroll-test-4",
+      type: "Scroll test",
+      date: "2026-12-23",
+      title: "Test announcement 4 of 10",
+      summary: "This is a test item to check scrolling inside the Announcements window.",
+      body: "Test announcement 4. This is placeholder content created to test the announcement feed. Swipe up and down inside this window. The homepage behind this panel should remain fixed while this announcement list scrolls.",
+      status: "Test"
+    },
+    {
+      id: "announcement-scroll-test-5",
+      type: "Scroll test",
+      date: "2026-12-22",
+      title: "Test announcement 5 of 10",
+      summary: "This is a test item to check scrolling inside the Announcements window.",
+      body: "Test announcement 5. This is placeholder content created to test the announcement feed. Swipe up and down inside this window. The homepage behind this panel should remain fixed while this announcement list scrolls.",
+      status: "Test"
+    },
+    {
+      id: "announcement-scroll-test-6",
+      type: "Scroll test",
+      date: "2026-12-21",
+      title: "Test announcement 6 of 10",
+      summary: "This is a test item to check scrolling inside the Announcements window.",
+      body: "Test announcement 6. This is placeholder content created to test the announcement feed. Swipe up and down inside this window. The homepage behind this panel should remain fixed while this announcement list scrolls.",
+      status: "Test"
+    },
+    {
+      id: "announcement-scroll-test-7",
+      type: "Scroll test",
+      date: "2026-12-20",
+      title: "Test announcement 7 of 10",
+      summary: "This is a test item to check scrolling inside the Announcements window.",
+      body: "Test announcement 7. This is placeholder content created to test the announcement feed. Swipe up and down inside this window. The homepage behind this panel should remain fixed while this announcement list scrolls.",
+      status: "Test"
+    },
+    {
+      id: "announcement-scroll-test-8",
+      type: "Scroll test",
+      date: "2026-12-19",
+      title: "Test announcement 8 of 10",
+      summary: "This is a test item to check scrolling inside the Announcements window.",
+      body: "Test announcement 8. This is placeholder content created to test the announcement feed. Swipe up and down inside this window. The homepage behind this panel should remain fixed while this announcement list scrolls.",
+      status: "Test"
+    },
+    {
+      id: "announcement-scroll-test-9",
+      type: "Scroll test",
+      date: "2026-12-18",
+      title: "Test announcement 9 of 10",
+      summary: "This is a test item to check scrolling inside the Announcements window.",
+      body: "Test announcement 9. This is placeholder content created to test the announcement feed. Swipe up and down inside this window. The homepage behind this panel should remain fixed while this announcement list scrolls.",
+      status: "Test"
+    },
+    {
+      id: "announcement-scroll-test-10",
+      type: "Scroll test",
+      date: "2026-12-17",
+      title: "Test announcement 10 of 10",
+      summary: "This is a test item to check scrolling inside the Announcements window.",
+      body: "Test announcement 10. This is placeholder content created to test the announcement feed. Swipe up and down inside this window. The homepage behind this panel should remain fixed while this announcement list scrolls.",
+      status: "Test"
     }
   ];
   var STORAGE_KEY = "azumc-announcements-read-v2";
@@ -23,6 +113,7 @@
   var savedScrollY = 0;
   var savedHtmlOverflow = "";
   var savedBodyOverflow = "";
+  var inertElements = [];
 
   function loadRead() {
     try {
@@ -110,6 +201,8 @@
     renderList();
     savedScrollY = window.scrollY || window.pageYOffset || 0;
     panel.hidden = false;
+    inertElements = Array.from(document.body.children).filter(function(el) { return el !== panel; });
+    inertElements.forEach(function(el) { el.inert = true; el.setAttribute("aria-hidden", "true"); });
     document.documentElement.classList.add("announcement-open");
     document.body.classList.add("announcement-open");
     savedHtmlOverflow = document.documentElement.style.overflow;
@@ -128,6 +221,8 @@
   function closePanel() {
     if (!panel || panel.hidden) return;
     panel.hidden = true;
+    inertElements.forEach(function(el) { el.inert = false; el.removeAttribute("aria-hidden"); });
+    inertElements = [];
     document.documentElement.classList.remove("announcement-open");
     document.body.classList.remove("announcement-open");
     document.documentElement.style.overflow = savedHtmlOverflow;
@@ -159,16 +254,16 @@
      Vertical scrolling remains enabled only inside the announcement content. */
   document.addEventListener("touchmove", function(event) {
     if (!panel || panel.hidden) return;
-    if (!event.target.closest || !event.target.closest(".announcement-content")) {
-      event.preventDefault();
-    }
-  }, {passive:false});
+    var content = event.target.closest && event.target.closest(".announcement-content");
+    if (!content) { event.preventDefault(); return; }
+    if (content.scrollHeight <= content.clientHeight) event.preventDefault();
+  }, {passive:false, capture:true});
   document.addEventListener("wheel", function(event) {
     if (!panel || panel.hidden) return;
-    if (!event.target.closest || !event.target.closest(".announcement-content")) {
-      event.preventDefault();
-    }
-  }, {passive:false});
+    var content = event.target.closest && event.target.closest(".announcement-content");
+    if (!content) { event.preventDefault(); return; }
+    if (content.scrollHeight <= content.clientHeight) event.preventDefault();
+  }, {passive:false, capture:true});
   document.addEventListener("keydown", function(event){ if(event.key==="Escape") closePanel(); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",bind);
   else bind();
