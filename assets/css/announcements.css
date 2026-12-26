@@ -1,0 +1,51 @@
+/* AzuMC announcements interface */
+.announcement-trigger { position: relative; }
+.announcement-trigger > svg { width: 20px; height: 20px; }
+.announcement-status-dot {
+  position: absolute; top: 7px; right: 7px; width: 8px; height: 8px;
+  border: 1.5px solid var(--surface); border-radius: 50%; background: #8b929e;
+}
+.announcement-status-dot.is-unread { background: #f04452; box-shadow: 0 0 0 2px rgba(240,68,82,.14); }
+.announcement-status-dot.is-read { background: #9299a5; }
+.announcement-panel { position: fixed; inset: 0; z-index: 100; display: grid; place-items: start end; padding: 76px max(18px, calc((100vw - 1180px) / 2)) 18px 18px; }
+.announcement-panel[hidden] { display: none; }
+.announcement-backdrop { position: absolute; inset: 0; background: rgba(3,9,18,.46); backdrop-filter: blur(3px); }
+.announcement-card {
+  position: relative; z-index: 1; width: min(430px, 100%); max-height: min(680px, calc(100dvh - 96px));
+  display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line);
+  border-radius: 20px; background: var(--surface); color: var(--text);
+  box-shadow: 0 24px 70px rgba(0,0,0,.28); animation: announcement-in .18s ease-out;
+}
+@keyframes announcement-in { from { opacity: 0; transform: translateY(-7px) scale(.985); } to { opacity: 1; transform: none; } }
+.announcement-head { display:flex; align-items:center; justify-content:space-between; padding:20px 20px 15px; border-bottom:1px solid var(--line); }
+.announcement-head .eyebrow { margin:0 0 4px; font-size:.68rem; letter-spacing:.12em; color:var(--muted); }
+.announcement-head h2 { margin:0; font:700 1.35rem Outfit, sans-serif; }
+.announcement-close { width:36px; height:36px; border:1px solid var(--line); border-radius:50%; background:transparent; color:var(--text); font-size:25px; cursor:pointer; }
+.announcement-content { overflow:auto; overscroll-behavior:contain; }
+.announcement-list { display:grid; }
+.announcement-item { display:flex; align-items:flex-start; gap:12px; width:100%; padding:16px 19px; text-align:left; border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--text); cursor:pointer; }
+.announcement-item:hover { background:var(--surface-2, rgba(120,140,170,.08)); }
+.announcement-item-dot { flex:0 0 8px; width:8px; height:8px; margin-top:7px; border-radius:50%; background:#f04452; }
+.announcement-item.is-read .announcement-item-dot { background:#9299a5; }
+.announcement-item-main { display:grid; gap:5px; min-width:0; }
+.announcement-item-main strong { font-size:.96rem; line-height:1.35; }
+.announcement-item-main > span:last-child { color:var(--muted); font-size:.84rem; line-height:1.45; }
+.announcement-meta { color:var(--muted); font-size:.72rem; font-weight:600; }
+.announcement-chevron { margin-left:auto; color:var(--muted); font-size:1.5rem; line-height:1; }
+.announcement-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 19px; border-top:1px solid var(--line); color:var(--muted); font-size:.76rem; }
+.announcement-mark,.announcement-back { border:0; padding:5px 0; background:none; color:var(--azure-strong); font:600 .82rem Figtree,sans-serif; cursor:pointer; }
+.announcement-back { margin:15px 18px 0; }
+.announcement-detail { padding:18px 20px 25px; }
+.announcement-tag { display:inline-flex; padding:5px 9px; border-radius:20px; background:rgba(50,140,230,.12); color:var(--azure-strong); font-size:.72rem; font-weight:700; }
+.announcement-detail .announcement-meta { margin:12px 0 8px; }
+.announcement-detail h3 { margin:0 0 10px; font:700 1.25rem Outfit,sans-serif; line-height:1.3; }
+.announcement-summary { color:var(--muted); line-height:1.5; }
+.announcement-body { margin-top:18px; line-height:1.7; font-size:.92rem; white-space:normal; }
+.announcement-empty { display:grid; justify-items:center; text-align:center; padding:48px 22px; }
+.announcement-empty span { font-size:1.7rem; color:var(--azure-strong); }
+.announcement-empty p { color:var(--muted); }
+@media (max-width:600px) {
+  .announcement-panel { padding:68px 10px 10px; place-items:start center; }
+  .announcement-card { width:100%; max-height:calc(100dvh - 78px); border-radius:18px; }
+}
+@media (prefers-reduced-motion: reduce) { .announcement-card { animation:none; } }
