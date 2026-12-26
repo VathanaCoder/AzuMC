@@ -21,6 +21,8 @@
   var panel = null;
   var trigger = null;
   var savedScrollY = 0;
+  var savedHtmlOverflow = "";
+  var savedBodyOverflow = "";
 
   function loadRead() {
     try {
@@ -108,7 +110,12 @@
     renderList();
     savedScrollY = window.scrollY || window.pageYOffset || 0;
     panel.hidden = false;
+    document.documentElement.classList.add("announcement-open");
     document.body.classList.add("announcement-open");
+    savedHtmlOverflow = document.documentElement.style.overflow;
+    savedBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
     document.body.style.position = "fixed";
     document.body.style.top = "-" + savedScrollY + "px";
     document.body.style.left = "0";
@@ -121,7 +128,10 @@
   function closePanel() {
     if (!panel || panel.hidden) return;
     panel.hidden = true;
+    document.documentElement.classList.remove("announcement-open");
     document.body.classList.remove("announcement-open");
+    document.documentElement.style.overflow = savedHtmlOverflow;
+    document.body.style.overflow = savedBodyOverflow;
     document.body.style.position = "";
     document.body.style.top = "";
     document.body.style.left = "";
@@ -145,6 +155,20 @@
     });
     updateDot();
   }
+  /* Stop touch-drag and wheel gestures from moving the page behind the modal.
+     Vertical scrolling remains enabled only inside the announcement content. */
+  document.addEventListener("touchmove", function(event) {
+    if (!panel || panel.hidden) return;
+    if (!event.target.closest || !event.target.closest(".announcement-content")) {
+      event.preventDefault();
+    }
+  }, {passive:false});
+  document.addEventListener("wheel", function(event) {
+    if (!panel || panel.hidden) return;
+    if (!event.target.closest || !event.target.closest(".announcement-content")) {
+      event.preventDefault();
+    }
+  }, {passive:false});
   document.addEventListener("keydown", function(event){ if(event.key==="Escape") closePanel(); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",bind);
   else bind();
