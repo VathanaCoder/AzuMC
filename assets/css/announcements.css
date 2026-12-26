@@ -108,9 +108,9 @@ body.announcement-open {
   padding: 16px !important;
   box-sizing: border-box !important;
   overflow: hidden !important;
-  background: rgba(0, 0, 0, .78) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(.65) !important;
-  backdrop-filter: blur(14px) saturate(.65) !important;
+  background: color-mix(in srgb, var(--surface) 34%, transparent) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.15) !important;
+  backdrop-filter: blur(14px) saturate(1.15) !important;
   overscroll-behavior: none !important;
   touch-action: none !important;
 }
@@ -118,7 +118,7 @@ body.announcement-open {
   position: absolute !important;
   inset: 0 !important;
   z-index: 0 !important;
-  background: rgba(0, 0, 0, .35) !important;
+  background: transparent !important;
   touch-action: none !important;
 }
 .announcement-card {
