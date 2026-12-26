@@ -81,3 +81,82 @@ body.announcement-open {
   -webkit-overflow-scrolling: touch;
 }
 .announcement-backdrop { touch-action: none; }
+
+
+/* v1.3.0: fullscreen modal layer with an independently scrollable feed. */
+html.announcement-open {
+  overflow: hidden !important;
+  height: 100% !important;
+  overscroll-behavior: none !important;
+}
+body.announcement-open {
+  overflow: hidden !important;
+  height: 100% !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+}
+.announcement-panel {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483000 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  padding: 16px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  background: rgba(0, 0, 0, .78) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(.65) !important;
+  backdrop-filter: blur(14px) saturate(.65) !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+}
+.announcement-backdrop {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  background: rgba(0, 0, 0, .35) !important;
+  touch-action: none !important;
+}
+.announcement-card {
+  position: relative !important;
+  z-index: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 0 1 600px !important;
+  width: min(600px, 100%) !important;
+  height: min(760px, calc(100dvh - 32px)) !important;
+  max-height: calc(100dvh - 32px) !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  touch-action: pan-y !important;
+}
+.announcement-head,
+.announcement-foot {
+  flex: 0 0 auto !important;
+}
+.announcement-content {
+  display: block !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+  scrollbar-gutter: stable;
+}
+@media (max-width: 600px) {
+  .announcement-panel { padding: 12px !important; }
+  .announcement-card {
+    width: 100% !important;
+    height: calc(100dvh - 24px) !important;
+    max-height: calc(100dvh - 24px) !important;
+    border-radius: 20px !important;
+  }
+}
