@@ -20,6 +20,7 @@
   var read = loadRead();
   var panel = null;
   var trigger = null;
+  var savedScrollY = 0;
 
   function loadRead() {
     try {
@@ -105,8 +106,14 @@
     buildPanel();
     trigger = button;
     renderList();
+    savedScrollY = window.scrollY || window.pageYOffset || 0;
     panel.hidden = false;
     document.body.classList.add("announcement-open");
+    document.body.style.position = "fixed";
+    document.body.style.top = "-" + savedScrollY + "px";
+    document.body.style.left = "0";
+    document.body.style.right = "0";
+    document.body.style.width = "100%";
     button.setAttribute("aria-expanded","true");
     var close = panel.querySelector(".announcement-close");
     if (close) close.focus();
@@ -115,6 +122,12 @@
     if (!panel || panel.hidden) return;
     panel.hidden = true;
     document.body.classList.remove("announcement-open");
+    document.body.style.position = "";
+    document.body.style.top = "";
+    document.body.style.left = "";
+    document.body.style.right = "";
+    document.body.style.width = "";
+    window.scrollTo(0, savedScrollY);
     if (trigger) { trigger.setAttribute("aria-expanded","false"); trigger.focus(); }
   }
   /* Bind directly to the actual header button after this file loads. */
