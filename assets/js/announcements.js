@@ -1,33 +1,23 @@
-/* AzuMC announcements — edit this list to publish updates. */
+/* AzuMC announcements — maintained by VATHANA. */
 (function () {
   "use strict";
-  if (window.__AZUMC_ANNOUNCEMENTS__) return;
-  window.__AZUMC_ANNOUNCEMENTS__ = true;
+  if (window.__AZUMC_ANNOUNCEMENTS_V2__) return;
+  window.__AZUMC_ANNOUNCEMENTS_V2__ = true;
 
+  /* Add new posts at the top. Give every post a new, unique id. */
   var ITEMS = [
     {
-      id: "welcome-2026",
-      type: "News",
+      id: "announcements-launch-2026",
+      type: "Website update",
       date: "2026-12-26",
-      title: "AzuMC announcements are here",
-      summary: "A new place to follow AzuMC news, releases, and upcoming plans.",
-      body: "Welcome to the AzuMC announcements center. Check here for new releases, development progress, important notices, and upcoming features. New posts will appear at the top of this list.",
-      status: "Published"
-    },
-    {
-      id: "azu-essential-roadmap",
-      type: "Roadmap",
-      date: "2026-12-26",
-      title: "AZU Essential — upcoming updates",
-      summary: "Follow future development plans for AZU Essential.",
-      body: "This post is a roadmap placeholder. Update this announcement when the next features and release plans are confirmed.",
-      status: "Coming soon"
+      title: "We added Announcements",
+      summary: "A new place to see what's new on AzuMC.",
+      body: "We added the Announcements feature to AzuMC! From now on, you can check this panel for website news, new mod releases, development progress, and upcoming updates. Tap an announcement to read the full details.",
+      status: "New"
     }
   ];
-
-  var STORAGE_KEY = "azumc-announcements-read-v1";
+  var STORAGE_KEY = "azumc-announcements-read-v2";
   var read = loadRead();
-  var activeId = null;
   var panel = null;
   var trigger = null;
 
@@ -40,87 +30,84 @@
   function saveRead() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(read))); } catch (e) {}
   }
-  function escapeHTML(value) {
+  function esc(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
     });
   }
-  function dateLabel(value) {
-    var date = new Date(value + "T12:00:00");
-    return isNaN(date.getTime()) ? value : date.toLocaleDateString(undefined, { year:"numeric", month:"short", day:"numeric" });
+  function dateText(value) {
+    var d = new Date(value + "T12:00:00");
+    return isNaN(d.getTime()) ? value : d.toLocaleDateString(undefined, {year:"numeric",month:"short",day:"numeric"});
   }
-  function unreadCount() {
-    return ITEMS.filter(function (item) { return !read.has(item.id); }).length;
-  }
+  function unread() { return ITEMS.filter(function (item) { return !read.has(item.id); }).length; }
   function updateDot() {
     var dot = document.querySelector("[data-announcement-dot]");
     if (!dot) return;
-    dot.classList.toggle("is-unread", unreadCount() > 0);
-    dot.classList.toggle("is-read", unreadCount() === 0);
-    dot.setAttribute("title", unreadCount() ? unreadCount() + " unread announcements" : "All announcements read");
+    dot.classList.toggle("is-unread", unread() > 0);
+    dot.classList.toggle("is-read", unread() === 0);
+    dot.setAttribute("title", unread() ? unread() + " unread announcements" : "All announcements read");
   }
-  function createPanel() {
-    if (panel) return panel;
-    panel = document.createElement("section");
-    panel.className = "announcement-panel";
-    panel.hidden = true;
-    panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-modal", "false");
-    panel.setAttribute("aria-label", "AzuMC announcements");
-    panel.innerHTML = '<div class="announcement-backdrop" data-announcement-close></div>' +
-      '<div class="announcement-card"><div class="announcement-head"><div><p class="eyebrow">AZUMC UPDATES</p><h2>Announcements</h2></div>' +
-      '<button class="announcement-close" type="button" data-announcement-close aria-label="Close announcements">×</button></div>' +
-      '<div class="announcement-content" data-announcement-content></div>' +
-      '<div class="announcement-foot"><button type="button" class="announcement-mark" data-announcement-mark>Mark all as read</button><span data-announcement-count></span></div></div>';
-    document.body.appendChild(panel);
-    panel.addEventListener("click", function (event) {
-      var close = event.target.closest("[data-announcement-close]");
-      if (close) { closePanel(); return; }
-      var item = event.target.closest("[data-announcement-item]");
-      if (item) { showDetail(item.getAttribute("data-announcement-item")); return; }
-      if (event.target.closest("[data-announcement-back]")) { activeId = null; render(); return; }
-      if (event.target.closest("[data-announcement-mark]")) {
-        ITEMS.forEach(function (entry) { read.add(entry.id); });
-        saveRead(); activeId = null; render(); updateDot();
-      }
-    });
-    return panel;
-  }
-  function listHTML() {
+  function listMarkup() {
     if (!ITEMS.length) return '<div class="announcement-empty"><span>✦</span><strong>You are all caught up</strong><p>New AzuMC updates will appear here.</p></div>';
-    return '<div class="announcement-list">' + ITEMS.slice().sort(function (a,b) { return b.date.localeCompare(a.date); }).map(function (item) {
-      return '<button type="button" class="announcement-item ' + (read.has(item.id) ? "is-read" : "is-unread") + '" data-announcement-item="' + escapeHTML(item.id) + '">' +
-        '<span class="announcement-item-dot" aria-hidden="true"></span><span class="announcement-item-main"><span class="announcement-meta">' + escapeHTML(item.type) + ' · ' + escapeHTML(dateLabel(item.date)) + '</span>' +
-        '<strong>' + escapeHTML(item.title) + '</strong><span>' + escapeHTML(item.summary) + '</span></span><span class="announcement-chevron" aria-hidden="true">›</span></button>';
+    return '<div class="announcement-list">' + ITEMS.slice().sort(function(a,b){return b.date.localeCompare(a.date);}).map(function(item) {
+      return '<button type="button" class="announcement-item '+(read.has(item.id)?"is-read":"is-unread")+'" data-announcement-item="'+esc(item.id)+'">'+
+        '<span class="announcement-item-dot" aria-hidden="true"></span><span class="announcement-item-main">'+
+        '<span class="announcement-meta">'+esc(item.type)+' · '+esc(dateText(item.date))+'</span><strong>'+esc(item.title)+'</strong><span>'+esc(item.summary)+'</span></span><span class="announcement-chevron" aria-hidden="true">›</span></button>';
     }).join("") + '</div>';
   }
-  function showDetail(id) {
-    var item = ITEMS.find(function (entry) { return entry.id === id; });
-    if (!item) return;
-    activeId = id;
-    read.add(id); saveRead(); updateDot();
-    var content = panel.querySelector("[data-announcement-content]");
-    content.innerHTML = '<button type="button" class="announcement-back" data-announcement-back>‹ All announcements</button>' +
-      '<article class="announcement-detail"><span class="announcement-tag">' + escapeHTML(item.type) + '</span><p class="announcement-meta">' + escapeHTML(dateLabel(item.date)) + ' · ' + escapeHTML(item.status || "Update") + '</p>' +
-      '<h3>' + escapeHTML(item.title) + '</h3><p class="announcement-summary">' + escapeHTML(item.summary) + '</p><div class="announcement-body">' + escapeHTML(item.body).replace(/\n/g, "<br>") + '</div></article>';
-    updateCount();
-  }
-  function updateCount() {
+  function updateFooter() {
     var count = panel && panel.querySelector("[data-announcement-count]");
-    if (count) count.textContent = unreadCount() ? unreadCount() + " unread" : "All caught up";
+    if (count) count.textContent = unread() ? unread() + " unread" : "All caught up";
   }
-  function render() {
+  function renderList() {
     var content = panel.querySelector("[data-announcement-content]");
-    if (content) content.innerHTML = listHTML();
-    updateCount(); updateDot();
+    content.innerHTML = listMarkup();
+    updateFooter();
+    updateDot();
+  }
+  function showDetail(id) {
+    var item = ITEMS.find(function(entry){return entry.id===id;});
+    if (!item) return;
+    read.add(id); saveRead(); updateDot();
+    panel.querySelector("[data-announcement-content]").innerHTML =
+      '<button type="button" class="announcement-back" data-announcement-back>‹ All announcements</button>'+
+      '<article class="announcement-detail"><span class="announcement-tag">'+esc(item.type)+'</span>'+
+      '<p class="announcement-meta">'+esc(dateText(item.date))+' · '+esc(item.status||"Update")+'</p>'+
+      '<h3>'+esc(item.title)+'</h3><p class="announcement-summary">'+esc(item.summary)+'</p>'+
+      '<div class="announcement-body">'+esc(item.body).replace(/\n/g,"<br>")+'</div></article>';
+    updateFooter();
+  }
+  function buildPanel() {
+    if (panel) return;
+    panel = document.createElement("div");
+    panel.className = "announcement-panel";
+    panel.hidden = true;
+    panel.innerHTML = '<button class="announcement-backdrop" type="button" data-announcement-close aria-label="Close announcements"></button>'+
+      '<section class="announcement-card" role="dialog" aria-modal="true" aria-labelledby="announcement-title">'+
+      '<header class="announcement-head"><div><p class="announcement-eyebrow">AZUMC UPDATES</p><h2 id="announcement-title">Announcements</h2><p class="announcement-subtitle">News, releases and what is coming next.</p></div>'+
+      '<button class="announcement-close" type="button" data-announcement-close aria-label="Close">×</button></header>'+
+      '<div class="announcement-content" data-announcement-content></div>'+
+      '<footer class="announcement-foot"><button type="button" class="announcement-mark" data-announcement-mark>Mark all as read</button><span data-announcement-count></span></footer></section>';
+    document.body.appendChild(panel);
+    panel.addEventListener("click", function(event) {
+      var close = event.target.closest("[data-announcement-close]");
+      if (close) { closePanel(); return; }
+      var post = event.target.closest("[data-announcement-item]");
+      if (post) { showDetail(post.getAttribute("data-announcement-item")); return; }
+      if (event.target.closest("[data-announcement-back]")) { renderList(); return; }
+      if (event.target.closest("[data-announcement-mark]")) {
+        ITEMS.forEach(function(item){read.add(item.id);});
+        saveRead(); renderList();
+      }
+    });
   }
   function openPanel(button) {
+    buildPanel();
     trigger = button;
-    createPanel();
-    activeId = null; render();
+    renderList();
     panel.hidden = false;
-    button.setAttribute("aria-expanded", "true");
     document.body.classList.add("announcement-open");
+    button.setAttribute("aria-expanded","true");
     var close = panel.querySelector(".announcement-close");
     if (close) close.focus();
   }
@@ -128,14 +115,24 @@
     if (!panel || panel.hidden) return;
     panel.hidden = true;
     document.body.classList.remove("announcement-open");
-    if (trigger) { trigger.setAttribute("aria-expanded", "false"); trigger.focus(); }
+    if (trigger) { trigger.setAttribute("aria-expanded","false"); trigger.focus(); }
   }
-  document.addEventListener("click", function (event) {
-    var button = event.target.closest("[data-announcements-open]");
-    if (button) { if (panel && !panel.hidden) closePanel(); else openPanel(button); }
-  });
-  document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") closePanel();
-  });
-  updateDot();
+  /* Bind directly to the actual header button after this file loads. */
+  function bind() {
+    var buttons = document.querySelectorAll("[data-announcements-open]");
+    buttons.forEach(function(button) {
+      if (button.getAttribute("data-announcement-bound") === "true") return;
+      button.setAttribute("data-announcement-bound","true");
+      button.addEventListener("click", function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (panel && !panel.hidden) closePanel();
+        else openPanel(button);
+      });
+    });
+    updateDot();
+  }
+  document.addEventListener("keydown", function(event){ if(event.key==="Escape") closePanel(); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",bind);
+  else bind();
 })();
