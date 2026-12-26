@@ -360,6 +360,7 @@
       return;
     }
     var fileName = String(plan.file.url).split("?")[0].split("/").pop();
+    try { fileName = decodeURIComponent(fileName); } catch (e) {}
     el.innerHTML =
       '<section class="task-panel download-panel">' +
         "<h3>Download</h3>" +
