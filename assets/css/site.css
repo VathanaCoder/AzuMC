@@ -1416,3 +1416,13 @@ html[data-theme="light"] .section-tint { background: color-mix(in srgb, var(--su
 @media (prefers-reduced-motion: reduce) {
   .version-panel, .info-accordion *, .download-panel .btn { animation: none !important; transition: none !important; }
 }
+
+
+/* AZU Essential version picker: custom menu always opens downward. */
+.version-picker-label { display: block; }
+.version-select { min-width: 112px; }
+.version-select .select-btn { min-width: 112px; width: 100%; }
+.version-select .select-menu { top: calc(100% + 8px); bottom: auto; animation: versionDrop 0.18s ease both; transform-origin: top center; }
+.version-select.is-up .select-menu { top: calc(100% + 8px); bottom: auto; }
+@keyframes versionDrop { from { opacity: 0; transform: translateY(-7px) scaleY(.97); } to { opacity: 1; transform: translateY(0) scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .version-select .select-menu { animation: none; } }
