@@ -1426,3 +1426,12 @@ html[data-theme="light"] .section-tint { background: color-mix(in srgb, var(--su
 .version-select.is-up .select-menu { top: calc(100% + 8px); bottom: auto; }
 @keyframes versionDrop { from { opacity: 0; transform: translateY(-7px) scaleY(.97); } to { opacity: 1; transform: translateY(0) scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { .version-select .select-menu { animation: none; } }
+
+
+/* Full-width version picker, matching the download button width. */
+.version-panel-top { align-items: stretch; flex-direction: column; gap: 12px; }
+.version-panel-top > div:first-child { width: 100%; }
+.version-panel .version-picker-label { display: block; width: 100%; }
+.version-panel .version-select { display: block; width: 100%; min-width: 0; }
+.version-panel .version-select .select-btn { display: flex; width: 100%; min-height: 52px; padding: 0 16px; border: 1px solid var(--line); border-radius: 13px; background: var(--bg); box-shadow: var(--inset); }
+.version-panel .version-select .select-menu { left: 0; right: 0; width: 100%; min-width: 100%; box-sizing: border-box; }
