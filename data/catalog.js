@@ -26,7 +26,7 @@ window.AZUMC_MODS = [
         minecraft: "Minecraft Bedrock 1.26.50+",
         changelog: "Includes Casino Games and Anti-Cheat features, plus expanded server management.",
         file: {
-          url: "https://github.com/VathanaCoder/AzuMC-Mods/raw/refs/heads/main/Mod/ADDON/AZU_Essential_1.2.1_Protected.mcaddon",
+          url: "https://github.com/VathanaCoder/AzuMC-Mods/raw/refs/heads/main/Mod/ADDON/AZU_Essential_1.2.1.mcaddon",
           ext: ".mcaddon"
         }
       },
