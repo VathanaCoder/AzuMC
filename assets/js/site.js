@@ -379,6 +379,8 @@
     }
     var status = root.querySelector("[data-version-status]");
     if (status) status.textContent = selected.status || "Version " + selected.version;
+    var about = root.querySelector("[data-about-content]");
+    if (about) about.textContent = selected.description || mod.description || mod.summary;
     var changelog = root.querySelector("[data-changelog-content]");
     if (changelog) changelog.textContent = selected.changelog || "No changelog has been added for this version yet.";
     renderDownloadSlot(root.querySelector("#download-slot"), mod, selected);
@@ -424,14 +426,16 @@
       (versions.length ?
         '<section class="version-panel" aria-label="Download and version">' +
           '<div class="version-panel-top"><div><p class="kicker">GET THE ADD-ON</p><h2>Choose version</h2><p class="version-status" data-version-status></p></div>' +
-          '<label class="version-picker-label"><span class="sr-only">Select version</span><select data-version-select aria-label="Choose add-on version">' +
-            versions.map(function (item) { return '<option value="' + esc(item.version) + '">' + esc(item.version) + (item.version === mod.version ? ' · Latest' : '') + '</option>'; }).join("") +
-          '</select></label></div>' +
+          '<div class="version-picker-label"><span class="sr-only" id="version-picker-label">Select version</span><div class="select version-select" data-select="version" data-direction="down" data-mod-id="' + esc(mod.id) + '" data-value="' + esc(versions[0].version) + '">' +
+            '<button type="button" class="select-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="version-picker-label"><span class="select-label">' + esc(versions[0].version) + (versions[0].version === mod.version ? ' · Latest' : '') + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+            '<ul class="select-menu" role="listbox" aria-label="Choose add-on version" hidden>' +
+              versions.map(function (item, index) { return '<li role="option" tabindex="-1" data-value="' + esc(item.version) + '" aria-selected="' + (index === 0 ? 'true' : 'false') + '">' + esc(item.version) + (item.version === mod.version ? ' · Latest' : '') + '</li>'; }).join("") +
+            '</ul></div></div></div>' +
           '<div id="download-slot" class="download-slot"></div>' +
         '</section>' :
         '<div id="download-slot" class="download-slot"></div>') +
       '<div class="detail-accordions">' +
-        '<details class="info-accordion"><summary><span><strong>About this add-on</strong><small>Features, requirements and installation</small></span><i aria-hidden="true"></i></summary><div class="accordion-content"><div class="long-description">' + esc(mod.description || mod.summary) + '</div></div></details>' +
+        '<details class="info-accordion"><summary><span><strong>About this add-on</strong><small>Features, requirements and installation</small></span><i aria-hidden="true"></i></summary><div class="accordion-content"><div class="long-description" data-about-content>' + esc(mod.description || mod.summary) + '</div></div></details>' +
         (versions.length ? '<details class="info-accordion"><summary><span><strong>Changelog</strong><small>What changed in the selected version</small></span><i aria-hidden="true"></i></summary><div class="accordion-content"><div class="changelog-content" data-changelog-content></div></div></details>' : '') +
       '</div>' +
       '<div class="gallery-head"><h2>Screenshots</h2><p class="gallery-note">Preview art.</p></div>' +
@@ -439,11 +443,7 @@
       '<div class="related"><h2>Related mods</h2><div class="mod-grid">' + more.map(function (item) { return cardHTML(item, "catalog"); }).join("") + "</div></div>";
     bindImages(root);
     if (versions.length) {
-      var versionSelect = root.querySelector("[data-version-select]");
-      renderVersionRelease(root, mod, versionSelect ? versionSelect.value : versions[0].version);
-      if (versionSelect) versionSelect.addEventListener("change", function () {
-        renderVersionRelease(root, mod, versionSelect.value);
-      });
+      renderVersionRelease(root, mod, versions[0].version);
     } else {
       renderDownloadSlot(root.querySelector("#download-slot"), mod, null);
     }
@@ -893,7 +893,8 @@
     el.querySelector(".select-btn").setAttribute("aria-expanded", "true");
     var r = el.getBoundingClientRect();
     var room = window.innerHeight - r.bottom - 96;
-    el.classList.toggle("is-up", room < menu.offsetHeight && r.top > menu.offsetHeight + 80);
+    var forceDown = el.getAttribute("data-direction") === "down";
+    el.classList.toggle("is-up", !forceDown && room < menu.offsetHeight && r.top > menu.offsetHeight + 80);
     var selected = menu.querySelector('[aria-selected="true"]');
     if (selected) selected.scrollIntoView({ block: "nearest" });
   }
@@ -904,6 +905,11 @@
     setSelectValue(id, value);
     closeSelects();
     el.querySelector(".select-btn").focus({ preventScroll: true });
+    if (id === "version") {
+      var versionMod = getMod(el.getAttribute("data-mod-id"));
+      var detailRoot = document.getElementById("detail-root");
+      if (versionMod && detailRoot) renderVersionRelease(detailRoot, versionMod, value);
+    }
     if (id === "sort") { state.sort = value; renderSearch(); }
     if (id === "speed") {
       slideSeconds = value;
