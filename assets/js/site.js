@@ -24,7 +24,8 @@
   function loadFavs() {
     try {
       var raw = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
-      return new Set(Array.isArray(raw) ? raw.filter(function (id) { return typeof id === "string"; }) : []);
+      var validIds = new Set(MODS.map(function (mod) { return mod.id; }));
+      return new Set(Array.isArray(raw) ? raw.filter(function (id) { return typeof id === "string" && validIds.has(id); }) : []);
     } catch (e) {
       return new Set();
     }
@@ -335,14 +336,15 @@
     ].join("\n");
   }
 
-  function renderDownloadSlot(el, mod) {
+  function renderDownloadSlot(el, mod, selectedVersion) {
     downloadTimers.forEach(function (t) { if (t && t.cancel) t.cancel(); else clearInterval(t); });
     downloadTimers = [];
-    var plan = planDownload(mod);
+    var downloadMod = Object.assign({}, mod, { file: selectedVersion ? selectedVersion.file : mod.file });
+    var plan = planDownload(downloadMod);
     if (!plan.ok) {
       el.innerHTML =
         '<div class="demo-note" role="note">' +
-          '<p class="demo-kicker">' + esc(mod.status) + "</p>" +
+          '<p class="demo-kicker">' + esc(selectedVersion ? selectedVersion.status : mod.status) + "</p>" +
           '<p class="demo-lead">Download coming soon — this file isn’t available yet.</p>' +
         "</div>";
       return;
@@ -368,6 +370,20 @@
     });
   }
 
+  function renderVersionRelease(root, mod, versionNumber) {
+    var versions = Array.isArray(mod.versions) ? mod.versions : [];
+    var selected = versions.find(function (item) { return item.version === versionNumber; }) || versions[0] || null;
+    if (!selected) {
+      renderDownloadSlot(root.querySelector("#download-slot"), mod, null);
+      return;
+    }
+    var status = root.querySelector("[data-version-status]");
+    if (status) status.textContent = selected.status || "Version " + selected.version;
+    var changelog = root.querySelector("[data-changelog-content]");
+    if (changelog) changelog.textContent = selected.changelog || "No changelog has been added for this version yet.";
+    renderDownloadSlot(root.querySelector("#download-slot"), mod, selected);
+  }
+
   function renderDetail(id) {
     var root = document.getElementById("detail-root");
     if (!root) return;
@@ -379,11 +395,11 @@
       return;
     }
     var on = favs.has(mod.id);
-    var paragraphs = mod.description.split(/\n\n/).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
-    var shots = mod.shots.map(function (shot) {
+    var shots = (Array.isArray(mod.shots) ? mod.shots : []).map(function (shot) {
       return '<button type="button" class="shot" data-shot-src="' + esc(shot.src) + '" data-shot-alt="' + esc(shot.alt) + '"><img src="' + esc(shot.src) + '" alt="' + esc(shot.alt) + '" loading="lazy" decoding="async" data-fallback="' + esc(mod.name) + '"></button>';
     }).join("");
     var more = related(mod);
+    var versions = Array.isArray(mod.versions) ? mod.versions : [];
     root.innerHTML =
       '<a class="back" href="#/" data-back>Back</a>' +
       '<div class="detail-hero">' +
@@ -392,29 +408,45 @@
         "</button>" +
         "<div>" +
           '<div class="detail-title"><h1>' + esc(mod.name) + '</h1></div>' +
-          '<p class="kicker" style="margin-top:8px">' + esc(mod.category) + "</p>" +
-          '<p class="lede tight">' + esc(mod.summary) + "</p>" +
+          '<p class="kicker" style="margin-top:8px">' + esc(mod.category) + " · " + esc(mod.author) + "</p>" +
+          '<p class="lede tight detail-summary">' + esc(mod.summary) + "</p>" +
           '<div class="action-row">' +
             '<button type="button" class="btn btn-ghost btn-save" data-fav="' + esc(mod.id) + '" data-name="' + esc(mod.name) + '" aria-pressed="' + (on ? "true" : "false") + '">' + heart(on) + "<span>" + (on ? "Saved" : "Save") + "</span></button>" +
-              '<button type="button" class="btn btn-ghost" data-share="' + esc(mod.id) + '">Share</button>' +
+            '<button type="button" class="btn btn-ghost" data-share="' + esc(mod.id) + '">Share</button>' +
           "</div>" +
           '<dl class="meta-grid">' +
-            "<div><dt>Category</dt><dd>" + esc(mod.category) + "</dd></div>" +
-            "<div><dt>Mod version</dt><dd>" + esc(mod.version) + "</dd></div>" +
+            "<div><dt>Version</dt><dd>" + esc(mod.version) + "</dd></div>" +
             "<div><dt>Minecraft</dt><dd>" + esc(mod.minecraft) + "</dd></div>" +
-            "<div><dt>Made by</dt><dd>" + esc(mod.author) + "</dd></div>" +
             "<div><dt>File size</dt><dd>" + esc(mod.fileSize) + "</dd></div>" +
-            "<div><dt>Released</dt><dd>" + esc(formatDate(mod.released)) + "</dd></div>" +
           "</dl>" +
         "</div>" +
       "</div>" +
-      '<div class="prose">' + paragraphs + "</div>" +
-      '<div id="download-slot"></div>' +
+      (versions.length ?
+        '<section class="version-panel" aria-label="Download and version">' +
+          '<div class="version-panel-top"><div><p class="kicker">GET THE ADD-ON</p><h2>Choose version</h2><p class="version-status" data-version-status></p></div>' +
+          '<label class="version-picker-label"><span class="sr-only">Select version</span><select data-version-select aria-label="Choose add-on version">' +
+            versions.map(function (item) { return '<option value="' + esc(item.version) + '">' + esc(item.version) + (item.version === mod.version ? ' · Latest' : '') + '</option>'; }).join("") +
+          '</select></label></div>' +
+          '<div id="download-slot" class="download-slot"></div>' +
+        '</section>' :
+        '<div id="download-slot" class="download-slot"></div>') +
+      '<div class="detail-accordions">' +
+        '<details class="info-accordion"><summary><span><strong>About this add-on</strong><small>Features, requirements and installation</small></span><i aria-hidden="true"></i></summary><div class="accordion-content"><div class="long-description">' + esc(mod.description || mod.summary) + '</div></div></details>' +
+        (versions.length ? '<details class="info-accordion"><summary><span><strong>Changelog</strong><small>What changed in the selected version</small></span><i aria-hidden="true"></i></summary><div class="accordion-content"><div class="changelog-content" data-changelog-content></div></div></details>' : '') +
+      '</div>' +
       '<div class="gallery-head"><h2>Screenshots</h2><p class="gallery-note">Preview art.</p></div>' +
       '<div class="gallery-view"><div class="gallery-track">' + shots + "</div></div>" +
       '<div class="related"><h2>Related mods</h2><div class="mod-grid">' + more.map(function (item) { return cardHTML(item, "catalog"); }).join("") + "</div></div>";
     bindImages(root);
-    renderDownloadSlot(root.querySelector("#download-slot"), mod);
+    if (versions.length) {
+      var versionSelect = root.querySelector("[data-version-select]");
+      renderVersionRelease(root, mod, versionSelect ? versionSelect.value : versions[0].version);
+      if (versionSelect) versionSelect.addEventListener("change", function () {
+        renderVersionRelease(root, mod, versionSelect.value);
+      });
+    } else {
+      renderDownloadSlot(root.querySelector("#download-slot"), mod, null);
+    }
     var gView = root.querySelector(".gallery-view");
     var gTrack = root.querySelector(".gallery-track");
     if (gView && gTrack && gTrack.children.length > 1) createSlider(gView, gTrack, false);
