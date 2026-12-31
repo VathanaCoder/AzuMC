@@ -7,6 +7,15 @@
   /* Add new posts at the top. Give every post a new, unique id. */
   var ITEMS = [
     {
+      id: "azu-website-version-picker-2026-12-31",
+      type: "Website update",
+      date: "2026-12-31",
+      title: "AZU Essential version selector updated",
+      summary: "Choose a release with the new full-width dropdown and read the matching About details.",
+      body: "The AZU Essential detail page now has a custom version dropdown with a slide-down animation. It opens downward and uses the full width of the download button. When you choose a version, the About section now changes to show that version's own description, along with its release information, changelog and download.\n\nThe current AZU Essential add-on release listed on AzuMC is version 1.2.1. This website update does not create a new add-on version.",
+      status: "New"
+    },
+    {
       id: "announcements-launch-2026",
       type: "Website update",
       date: "2026-12-26",
